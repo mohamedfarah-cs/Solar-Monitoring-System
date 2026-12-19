@@ -5,10 +5,6 @@
 Built in the **Bard College Physics Lab, Summer 2026 (July–August)**, with Kornelis Poort.
 I designed and built the ESP32 breadboard circuit from scratch and wrote the firmware.
 
-<p align="center">
-  <img src="images/breadboard.jpg" width="60%" alt="ESP32-S3 and ADS1015 breadboard circuit">
-</p>
-
 Solar Monitor measures the voltage of up to four solar panels with an ESP32 and
 sends the readings over Wi-Fi to a Raspberry Pi (or any computer), which shows
 them on a live web dashboard and records them to CSV files. It can also read an
