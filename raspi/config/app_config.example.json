@@ -1,0 +1,46 @@
+{
+  "app_id": "solar-monitor",
+  "mode": "sensor_monitor",
+  "poll_interval_ms": 1500,
+  "title": "Solar Monitor",
+  "data_api": {
+    "token": ""
+  },
+  "backup": {
+    "enabled": true,
+    "interval_minutes": 30,
+    "remote": "REPLACE_WITH_EXISTING_RCLONE_REMOTE",
+    "destination": "solar-monitor"
+  },
+  "drivers": [
+    {
+      "driver": "wifi_node",
+      "uid": "bb-solar-pnl-001",
+      "config": {
+        "host": "REPLACE_WITH_ESP32_IP",
+        "port": 1234,
+        "timeout_s": 3,
+        "recording": {
+          "enabled": true,
+          "interval_s": 10,
+          "mode": "mean"
+        }
+      }
+    },
+    {
+      "driver": "spn1",
+      "uid": "spn1-0001",
+      "config": {
+        "port": "/dev/cu.PL2303G-USBtoUART1130",
+        "baud": 9600,
+        "auto_sync_time": true,
+        "sync_interval_hours": 24,
+        "recording": {
+          "enabled": true,
+          "interval_s": 10,
+          "mode": "mean"
+        }
+      }
+    }
+  ]
+}
