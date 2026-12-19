@@ -3,7 +3,7 @@
  * @brief Example node identity, Wi-Fi and network settings.
  *
  * Copy this file to src/secrets.h before building.
- * Never commit src/secrets.h to Git.
+ * 
  *
  * @author Mohamed Farah
  */
