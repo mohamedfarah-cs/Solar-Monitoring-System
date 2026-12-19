@@ -1,5 +1,14 @@
 # Solar Monitor
 
+**Wi-Fi solar panel monitoring system: ESP32-S3 firmware + Raspberry Pi dashboard**
+
+Built in the **Bard College Physics Lab, Summer 2026 (July–August)**, with Kornelis Poort.
+I designed and built the ESP32 breadboard circuit from scratch and wrote the firmware.
+
+<p align="center">
+  <img src="images/breadboard.jpg" width="60%" alt="ESP32-S3 and ADS1015 breadboard circuit">
+</p>
+
 Solar Monitor measures the voltage of up to four solar panels with an ESP32 and
 sends the readings over Wi-Fi to a Raspberry Pi (or any computer), which shows
 them on a live web dashboard and records them to CSV files. It can also read an
@@ -59,6 +68,34 @@ Inputs of 2.00 V or more at the ADC, about **22 V at the panel**, are reported a
 saturated. Check your panel's open-circuit voltage before connecting it. If you
 use other resistors, update `PANEL_R1_OHMS` and `PANEL_R2_OHMS` in
 `firmware/solar-node/src/main.cpp`.
+
+## Voltage-divider design
+
+A solar panel's voltage is far higher than the ADS1015 can safely read, so each
+panel goes through a voltage divider first:
+
+```text
+V_adc = V_panel x R2 / (R1 + R2)
+```
+
+To choose the resistors, I worked through:
+
+1. **Worst-case voltage:** use the panel's open-circuit voltage (Voc), the highest
+   it can produce, not its normal operating voltage.
+2. **ADC limit:** keep V_adc under the 2.0 V saturation limit, with a safety margin.
+3. **Divider ratio:** pick R1 and R2 so that Voc x R2 / (R1 + R2) stays under that limit.
+4. **Input impedance:** the ADS1015 input (about 6 MΩ) sits in parallel with R2.
+   Keeping R2 small (10 kΩ) makes that error tiny (about 0.2%).
+
+**Example, HeliaSol 436-2000-CFF panel** (Voc = 56.1 V, Vmpp = 43.1 V):
+
+| Divider | Ratio | ADC voltage at Voc | Safe? |
+|---|---|---|---|
+| 100k / 10k (current) | 1/11 | 5.10 V | No, saturates above ~22 V |
+| 330k / 10k | 1/34 | 1.65 V | Yes, with a ~18% margin |
+
+So the current 100k/10k divider suits smaller panels, and a larger R1 (such as
+330 kΩ) is needed before connecting a HeliaSol module.
 
 ## 1. Set up the ESP32
 
@@ -167,12 +204,25 @@ pip install httpx
 python -m unittest tests/test_*.py
 ```
 
+## Skills shown
+
+- **Embedded C++:** ESP32-S3 firmware with the Arduino framework and PlatformIO
+- **Circuit design:** voltage dividers, ADC limits, input impedance and safety margins
+- **Sensors and I2C:** reading the ADS1015 ADC and averaging samples to reduce noise
+- **Networking:** Wi-Fi, a TCP command protocol, HTTP and JSON
+- **Data acquisition:** validation, timestamps and CSV logging
+
+## Next steps
+
+- Run the monitoring server full-time to collect long-term panel data
+- I–V and P–V curve characterization with a programmable electronic load,
+  to find each panel's maximum power point (planned)
+
 ## Credits
 
 | Who | Contribution |
 |---|---|
 | **Mohamed Farah Mohamed** | Built the ESP32 breadboard circuit and wrote the firmware (`firmware/`) |
 | **Kornelis Poort** | Wrote the Raspberry Pi app, device drivers, and data recording (`raspi/`) |
-| **Professor Beate Liepert** | Supervised the work |
 
 Bard College Physics Lab, Summer 2026.
